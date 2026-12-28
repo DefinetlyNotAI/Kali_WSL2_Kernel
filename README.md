@@ -10,14 +10,14 @@ It is not a native Kali/GRUB kernel installer or a complete Kali distribution ba
    `wsl --install -d kali-linux`
    Finish any requested Windows restart, open Kali once, and create your Linux user.
 2. Copy this **entire folder**, including `assets`, onto a local Windows drive.
-3. Double-click **Install.cmd**. It installs Kali build/DKMS prerequisites, restores
+3. Double-click **scripts\Install.cmd**. It installs Kali build/DKMS prerequisites, restores
    the captured sources, configuration, firmware and driver settings, installs the
    existing kernel/module image, and activates XTRX against that kernel.
 
 For a differently named WSL distribution, run from this folder in PowerShell:
 
 ```powershell
-.\Install.cmd -Distro YourKaliDistroName
+.\scripts\Install.cmd -Distro YourKaliDistroName
 ```
 
 The installer needs Internet access for Kali packages. It stops **all WSL
@@ -60,7 +60,7 @@ The normal install uses your existing binaries. To compile them yourself instead
 open Kali, change into this folder (its Windows path is under `/mnt/c/`), then run:
 
 ```bash
-sudo bash rebuild.sh
+sudo bash scripts/rebuild.sh
 ```
 
 This compiles the bundled kernel source with the captured configuration, builds
@@ -70,7 +70,7 @@ artifact VHDX using Microsoft's bundled script. It produces `rebuilt/kernel`,
 activate those files with:
 
 ```powershell
-.\Install.cmd -Rebuilt
+.\scripts\Install.cmd -Rebuilt
 ```
 
 Allow substantial disk space and compilation time. Set `JOBS` to limit compilation

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 release=6.18.54.1-microsoft-standard-WSL2-CustomShahmKernal
 source_dir=/usr/src/shahm-kernel-$release
 mode=${2:-original}

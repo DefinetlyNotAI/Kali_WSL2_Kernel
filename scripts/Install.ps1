@@ -5,7 +5,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $release = '6.18.54.1-microsoft-standard-WSL2-CustomShahmKernal'
-$payload = Join-Path $PSScriptRoot $(if ($Rebuilt) { 'rebuilt' } else { 'assets' })
+$kitRoot = Split-Path -Parent $PSScriptRoot
+$payload = Join-Path $kitRoot $(if ($Rebuilt) { 'rebuilt' } else { 'assets' })
 $mode = $(if ($Rebuilt) { 'rebuilt' } else { 'original' })
 
 function Invoke-Wsl {
@@ -51,9 +52,9 @@ else {
 }
 
 Write-Host 'Checking bundled files before installation...'
-$manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath (Join-Path $kitRoot 'manifest.json') -Raw | ConvertFrom-Json
 foreach ($item in $manifest.files) {
-    $path = Join-Path $PSScriptRoot $item.path
+    $path = Join-Path $kitRoot $item.path
     if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $item.sha256) {
         throw "Bundled file changed or is incomplete: $($item.path)"
     }
@@ -68,9 +69,9 @@ if ($Rebuilt) {
 }
 
 # wslpath handles both spaces and a different Windows account on future installs.
-$linuxKit = "/mnt/" + $PSScriptRoot.Substring(0,1).ToLowerInvariant() + $PSScriptRoot.Substring(2).Replace("\", "/")
+$linuxKit = "/mnt/" + $kitRoot.Substring(0,1).ToLowerInvariant() + $kitRoot.Substring(2).Replace("\", "/")
 if (-not $linuxKit) { throw 'Could not resolve the kit directory inside Kali.' }
-Invoke-Wsl -Arguments @('-d', $Distro, '-u', 'root', '--', 'bash', "$linuxKit/install-linux.sh", 'prepare', $mode)
+Invoke-Wsl -Arguments @('-d', $Distro, '-u', 'root', '--', 'bash', "$linuxKit/scripts/install-linux.sh", 'prepare', $mode)
 
 $destination = Join-Path $env:USERPROFILE 'ShahmCustomKernel'
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
@@ -114,7 +115,7 @@ Move-Item -LiteralPath "$kernelPath.new" -Destination $kernelPath -Force
 Move-Item -LiteralPath $stagedModules -Destination $modulesPath -Force
 [IO.File]::WriteAllText($wslConfig, (($lines -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false))
 try {
-    Invoke-Wsl -Arguments @('-d', $Distro, '-u', 'root', '--', 'bash', "$linuxKit/install-linux.sh", 'activate', $mode)
+    Invoke-Wsl -Arguments @('-d', $Distro, '-u', 'root', '--', 'bash', "$linuxKit/scripts/install-linux.sh", 'activate', $mode)
 } catch {
     Write-Warning 'Activation failed. The previous .wslconfig is saved as .wslconfig.before-shahm-kit; restore it and run wsl --shutdown to return to your previous setup.'
     throw

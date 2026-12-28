@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 release=6.18.54.1-microsoft-standard-WSL2-CustomShahmKernal
 [[ $EUID -eq 0 && $(uname -m) == x86_64 ]] || { echo 'Run with sudo inside x86-64 Kali.' >&2; exit 1; }
 output="$kit/rebuilt"
@@ -32,4 +32,4 @@ gzip -1 -c "$work/modules.vhdx" > "$output/modules.vhdx.gz"
 tar -czf "$output/kernel-build-metadata.tar.gz" -C "$work/source" \
     Module.symvers include/config include/generated arch/x86/include/generated scripts/mod/modpost
 (cd "$output" && sha256sum kernel modules.vhdx.gz kernel-build-metadata.tar.gz > SHA256SUMS)
-echo 'Rebuild complete. On Windows run: .\Install.ps1 -Rebuilt'
+echo 'Rebuild complete. On Windows run: .\scripts\Install.ps1 -Rebuilt'
